@@ -1960,6 +1960,145 @@ body {
 }
 
 /* =========================================================
+   ZONA DE PELIGRO Y MODAL DE CONFIRMACIÓN
+   ========================================================= */
+.btn-peligro {
+  background-color: rgba(255, 51, 102, 0.16);
+  color: #ff3366;
+  border: 1.5px solid #ff3366;
+  padding: 0.55rem 1.2rem;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-peligro:hover {
+  background-color: #ff3366;
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(255, 51, 102, 0.5);
+  transform: translateY(-1px);
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 7, 18, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  z-index: 1000;
+}
+
+.modal-card-peligro {
+  width: 100%;
+  max-width: 500px;
+  background: rgba(10, 17, 34, 0.96);
+  border: 1.5px solid rgba(255, 51, 102, 0.6);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7), 0 0 28px rgba(255, 51, 102, 0.25);
+  overflow: hidden;
+  position: relative;
+}
+
+.modal-card-peligro::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #ff3366, #ff6b8b, #ff3366);
+}
+
+.modal-header-peligro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.35rem 1.5rem 1rem 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.modal-header-peligro h3 {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #ff3366;
+}
+
+.modal-cerrar-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.15rem;
+  cursor: pointer;
+  padding: 0.25rem 0.45rem;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s ease;
+}
+
+.modal-cerrar-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.modal-cuerpo-peligro {
+  padding: 1.35rem 1.5rem 1.5rem 1.5rem;
+}
+
+.modal-cuerpo-peligro p {
+  color: var(--text-muted);
+  font-size: 0.93rem;
+  margin-bottom: 0.85rem;
+}
+
+.lista-advertencia-eliminar {
+  margin: 0 0 1.25rem 1.15rem;
+  color: #cbd5e1;
+  font-size: 0.88rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.modal-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.btn-peligro-confirmar {
+  background: linear-gradient(135deg, #ff3366 0%, #cc1144 100%);
+  color: #ffffff;
+  border: 1.5px solid #ff6b8b;
+  padding: 0.6rem 1.35rem;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 16px rgba(255, 51, 102, 0.4);
+}
+
+.btn-peligro-confirmar:hover:not(:disabled) {
+  filter: brightness(1.12);
+  box-shadow: 0 6px 22px rgba(255, 51, 102, 0.65);
+  transform: translateY(-1px);
+}
+
+.btn-peligro-confirmar:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* =========================================================
    DISEÑO RESPONSIVO METRO
    ========================================================= */
 @media (max-width: 640px) {

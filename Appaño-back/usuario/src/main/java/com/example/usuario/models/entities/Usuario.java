@@ -53,8 +53,17 @@ public class Usuario {
     @Column(name = "fecha_registro", updatable = false)
     private LocalDateTime fechaRegistro;
 
+    @Column(nullable = false)
+    private Boolean activo = true;
+
+    @Column(name = "fecha_eliminacion")
+    private LocalDateTime fechaEliminacion;
+
     @PrePersist
     protected void onCreate() {
         this.fechaRegistro = LocalDateTime.now();
+        if (this.activo == null) {
+            this.activo = true;
+        }
     }
 }

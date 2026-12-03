@@ -76,7 +76,7 @@ export const BarraNavegacion = () => {
                 />
               ) : (
                 <div className="nav-avatar-placeholder">
-                  {inicialApodo}
+                  {inicialApodo} 
                 </div>
               )}
               <span className="nav-user-name">@{usuarioActual.apodo || usuarioActual.nombre}</span>

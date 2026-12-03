@@ -95,6 +95,23 @@ export const ProveedorAutenticacion = ({ children }) => {
     return nuevoUsuario;
   };
 
+  const eliminarCuenta = async (idUsuario) => {
+    const idObjetivo = idUsuario || usuarioActual?.id || usuarioActual?.id_usuario;
+    if (!idObjetivo) {
+      throw new Error('No se encontró un usuario activo para eliminar.');
+    }
+
+    await servicioUsuario.eliminar(idObjetivo);
+
+    // Retirar de la lista local de usuarios activos y cerrar sesión
+    setUsuariosDisponibles((previos) =>
+      previos.filter(
+        (u) => Number(u.id || u.id_usuario) !== Number(idObjetivo)
+      )
+    );
+    cerrarSesion();
+  };
+
   return (
     <ContextoAutenticacion.Provider
       value={{
@@ -104,6 +121,7 @@ export const ProveedorAutenticacion = ({ children }) => {
         refrescarUsuarios,
         actualizarDatosSesion,
         registrarUsuario,
+        eliminarCuenta,
         iniciarSesion,
         cerrarSesion,
         // Alias de compatibilidad

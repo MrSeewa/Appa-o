@@ -8,7 +8,7 @@ import { SubirFotoPerfil } from '../components/SubirFotoPerfil';
 
 export const Perfil = () => {
   const { id: idUrl } = useParams();
-  const { usuarioActual, actualizarDatosSesion, cerrarSesion } = useAutenticacion();
+  const { usuarioActual, actualizarDatosSesion, cerrarSesion, eliminarCuenta } = useAutenticacion();
   const navegar = useNavigate();
 
   const idUsuarioActual = usuarioActual?.id || usuarioActual?.id_usuario;
@@ -17,6 +17,53 @@ export const Perfil = () => {
   const manejarCerrarSesion = () => {
     cerrarSesion();
     navegar('/login', { replace: true });
+  };
+
+  // Estados para la eliminacion de cuenta (Modal Zona de Peligro)
+  const [mostrarModalEliminar, setMostrarModalEliminar] = useState(false);
+  const [textoConfirmacionEliminar, setTextoConfirmacionEliminar] = useState('');
+  const [eliminandoCuenta, setEliminandoCuenta] = useState(false);
+  const [errorEliminarCuenta, setErrorEliminarCuenta] = useState(null);
+
+  const abrirModalEliminar = () => {
+    setTextoConfirmacionEliminar('');
+    setErrorEliminarCuenta(null);
+    setMostrarModalEliminar(true);
+  };
+
+  const cerrarModalEliminar = () => {
+    if (eliminandoCuenta) return;
+    setMostrarModalEliminar(false);
+    setTextoConfirmacionEliminar('');
+    setErrorEliminarCuenta(null);
+  };
+
+  const manejarConfirmarEliminacion = async (evento) => {
+    evento.preventDefault();
+    if (!usuarioActual) return;
+
+    const apodoEsperado = usuarioActual.apodo || '';
+    if (textoConfirmacionEliminar.trim() !== apodoEsperado) {
+      setErrorEliminarCuenta(`Debes escribir exactamente "${apodoEsperado}" para confirmar.`);
+      return;
+    }
+
+    setEliminandoCuenta(true);
+    setErrorEliminarCuenta(null);
+
+    try {
+      await eliminarCuenta(idUsuarioActual);
+      navegar('/login', { replace: true });
+    } catch (errorPeticion) {
+      console.error('Error al eliminar cuenta:', errorPeticion);
+      const mensaje =
+        errorPeticion.response?.data?.mensaje ||
+        errorPeticion.response?.data?.detalle ||
+        (typeof errorPeticion.response?.data === 'string' ? errorPeticion.response.data : null) ||
+        'No se pudo eliminar la cuenta. Intenta nuevamente.';
+      setErrorEliminarCuenta(mensaje);
+      setEliminandoCuenta(false);
+    }
   };
 
   // Pestaña activa: 'datos' | 'eventos' | 'inscripciones' | 'ajustes'
@@ -613,11 +660,94 @@ export const Perfil = () => {
             </div>
 
             <div className="ajuste-card peligro">
-              <h4 style={{ color: '#dc2626' }}>Zona de Peligro</h4>
-              <p>Eliminar permanentemente tu cuenta y desasociar tus datos.</p>
-              <button disabled className="btn-filtro" style={{ cursor: 'not-allowed', marginTop: '0.5rem', color: '#dc2626' }}>
-                Deshabilitado temporalmente
+              <h4 style={{ color: '#ff3366' }}>Zona de Peligro</h4>
+              <p>
+                Desactiva permanentemente tu cuenta, anonimiza tus datos personales y elimina tu foto de perfil.
+                Esta acción no se puede deshacer.
+              </p>
+              <button
+                type="button"
+                onClick={abrirModalEliminar}
+                className="btn-peligro"
+                style={{ marginTop: '0.65rem' }}
+              >
+                Eliminar mi Cuenta
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Confirmacion para Eliminar Cuenta */}
+      {esPropioPerfil && mostrarModalEliminar && (
+        <div className="modal-overlay" onClick={cerrarModalEliminar}>
+          <div className="modal-card-peligro" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header-peligro">
+              <h3>Confirmar Eliminación de Cuenta</h3>
+              <button
+                type="button"
+                className="modal-cerrar-btn"
+                onClick={cerrarModalEliminar}
+                disabled={eliminandoCuenta}
+                title="Cerrar"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="modal-cuerpo-peligro">
+              <p>
+                Estás a punto de eliminar tu cuenta de forma permanente. Al confirmar:
+              </p>
+              <ul className="lista-advertencia-eliminar">
+                <li>Tu perfil será desactivado y ya no podrás iniciar sesión con esta cuenta.</li>
+                <li>Tu nombre, correo, biografía y foto de perfil serán eliminados y anonimizados.</li>
+                <li>Los eventos históricos conservarán su registro mostrando "Usuario eliminado".</li>
+              </ul>
+
+              {errorEliminarCuenta && (
+                <div className="alert-box error" style={{ marginBottom: '1rem' }}>
+                  {errorEliminarCuenta}
+                </div>
+              )}
+
+              <form onSubmit={manejarConfirmarEliminacion}>
+                <div className="form-group">
+                  <label htmlFor="confirmacion-apodo">
+                    Escribe tu apodo <strong>{usuarioActual.apodo}</strong> para confirmar:
+                  </label>
+                  <input
+                    type="text"
+                    id="confirmacion-apodo"
+                    value={textoConfirmacionEliminar}
+                    onChange={(e) => setTextoConfirmacionEliminar(e.target.value)}
+                    placeholder={usuarioActual.apodo}
+                    disabled={eliminandoCuenta}
+                    autoFocus
+                  />
+                </div>
+
+                <div className="modal-acciones">
+                  <button
+                    type="button"
+                    className="btn-filtro"
+                    onClick={cerrarModalEliminar}
+                    disabled={eliminandoCuenta}
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn-peligro-confirmar"
+                    disabled={
+                      eliminandoCuenta ||
+                      textoConfirmacionEliminar.trim() !== (usuarioActual.apodo || '')
+                    }
+                  >
+                    {eliminandoCuenta ? 'Eliminando cuenta...' : 'Eliminar Permanentemente'}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>

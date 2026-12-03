@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,7 +36,7 @@ public class UsuarioService {
     private String uploadDir;
 
     public List<UsuarioRes> obtenerTodosLosUsuarios() {
-        return usuarioRepository.findAll()
+        return usuarioRepository.findByActivoTrue()
                 .stream()
                 .map(UsuarioRes::fromEntity)
                 .toList();
@@ -68,11 +69,48 @@ public class UsuarioService {
     }
 
     public String eliminarusuario(Long id_usuario) {
-        if (usuarioRepository.existsById(id_usuario)) {
-            usuarioRepository.deleteById(id_usuario);
-            return "Usuario eliminado correctamente";
-        } else {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado con esa id");
+        Usuario usuario = usuarioRepository.findById(id_usuario)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado con esa id"));
+
+        if (Boolean.FALSE.equals(usuario.getActivo())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La cuenta ya se encuentra eliminada");
+        }
+
+        // Eliminar foto de perfil fisica en disco si corresponde a un archivo subido localmente
+        eliminarFotoLocalSiExiste(usuario.getFotoPerfil());
+
+        // Soft delete + anonimizacion completa de datos personales
+        usuario.setActivo(false);
+        usuario.setFechaEliminacion(LocalDateTime.now());
+        usuario.setNombre("Usuario eliminado");
+        usuario.setApodo("eliminado_" + id_usuario);
+        usuario.setCorreo("eliminado_" + id_usuario + "@deleted.local");
+        usuario.setPassword(UUID.randomUUID().toString() + UUID.randomUUID().toString());
+        usuario.setFotoPerfil(null);
+        usuario.setBiografia(null);
+
+        usuarioRepository.save(usuario);
+        return "Cuenta eliminada y anonimizada correctamente";
+    }
+
+    private void eliminarFotoLocalSiExiste(String urlFoto) {
+        if (urlFoto == null || urlFoto.isBlank()) {
+            return;
+        }
+        String marcador = "/uploads/";
+        int indice = urlFoto.indexOf(marcador);
+        if (indice == -1) {
+            return;
+        }
+        String nombreArchivo = urlFoto.substring(indice + marcador.length());
+        if (nombreArchivo.isBlank() || nombreArchivo.contains("..") || nombreArchivo.contains("/") || nombreArchivo.contains("\\")) {
+            return;
+        }
+        try {
+            Path rutaArchivo = Paths.get(uploadDir).resolve(nombreArchivo).normalize();
+            Files.deleteIfExists(rutaArchivo);
+        } catch (IOException e) {
+            // No bloquear la eliminacion de la cuenta si el archivo ya no existe o no se pudo borrar
         }
     }
 
@@ -80,6 +118,9 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findById(id_usuario).orElse(null);
         if (usuario == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado con esa id");
+        }
+        if (Boolean.FALSE.equals(usuario.getActivo())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No es posible modificar una cuenta eliminada");
         }
         usuario.setNombre(datosActualizar.getNombre());
         usuario.setApodo(datosActualizar.getApodo());
@@ -105,6 +146,9 @@ public class UsuarioService {
         if (usuario == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado con esa id");
         }
+        if (Boolean.FALSE.equals(usuario.getActivo())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No es posible modificar una cuenta eliminada");
+        }
         usuario.setNombre(datosActualizar.getNombre());
         usuario.setApodo(datosActualizar.getApodo());
         usuario.setCorreo(datosActualizar.getCorreo());
@@ -125,6 +169,9 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findById(id_usuario).orElse(null);
         if (usuario == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado con esa id");
+        }
+        if (Boolean.FALSE.equals(usuario.getActivo())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No es posible modificar una cuenta eliminada");
         }
         if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El archivo está vacío");
