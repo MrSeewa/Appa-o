@@ -15,4 +15,5 @@ public class UsuarioPublicoDTO {
     private String correo;
     private String fotoPerfil;
     private String biografia;
+    private Boolean notificacionesCorreo;
 }

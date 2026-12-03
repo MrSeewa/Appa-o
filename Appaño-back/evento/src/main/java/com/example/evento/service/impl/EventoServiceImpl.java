@@ -3,6 +3,7 @@ package com.example.evento.service.impl;
 import java.util.List;
 import java.util.Objects;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,6 +20,7 @@ import com.example.evento.model.response.UsuarioPublicoDTO;
 import com.example.evento.repository.EventoRepository;
 import com.example.evento.repository.InscripcionRepository;
 import com.example.evento.security.UsuarioAutenticado;
+import com.example.evento.service.CorreoEventoService;
 import com.example.evento.service.EventoService;
 
 @Service
@@ -27,6 +29,9 @@ public class EventoServiceImpl implements EventoService {
     private final EventoRepository eventoRepository;
     private final InscripcionRepository inscripcionRepository;
     private final UsuarioClient usuarioClient;
+
+    @Autowired(required = false)
+    private CorreoEventoService correoEventoService;
 
     public EventoServiceImpl(EventoRepository eventoRepository,
                              InscripcionRepository inscripcionRepository,
@@ -54,6 +59,34 @@ public class EventoServiceImpl implements EventoService {
                 .build();
 
         inscripcionRepository.save(nuevaInscripcion);
+
+        // Enviar notificaciones por correo de forma asincrona (sin bloquear ni afectar la inscripcion)
+        if (correoEventoService != null) {
+            try {
+                UsuarioPublicoDTO asistente = usuarioClient.obtenerPerfilCreador(idRealUsuario);
+                UsuarioPublicoDTO creador = usuarioClient.obtenerPerfilCreador(evento.getCreadorId());
+
+                if (creador != null && !Boolean.FALSE.equals(creador.getNotificacionesCorreo())) {
+                    correoEventoService.enviarNotificacionCreador(
+                            creador.getCorreo(),
+                            creador.getNombre(),
+                            asistente != null ? asistente.getNombre() : null,
+                            asistente != null ? asistente.getApodo() : null,
+                            evento
+                    );
+                }
+
+                if (asistente != null && !Boolean.FALSE.equals(asistente.getNotificacionesCorreo())) {
+                    correoEventoService.enviarConfirmacionAsistente(
+                            asistente.getCorreo(),
+                            asistente.getNombre(),
+                            evento
+                    );
+                }
+            } catch (Exception e) {
+                // Si falla la consulta de perfiles o correo, la inscripcion sigue valida
+            }
+        }
     }
 
     @Override

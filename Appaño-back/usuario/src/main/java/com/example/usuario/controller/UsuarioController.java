@@ -70,6 +70,14 @@ public class UsuarioController {
         return ResponseEntity.ok(Map.of("mensaje", mensaje));
     }
 
+    @PutMapping("/{id_usuario}/notificaciones")
+    public ResponseEntity<UsuarioRes> actualizarNotificacionesCorreo(
+            @PathVariable Long id_usuario,
+            @RequestBody Map<String, Boolean> body) {
+        Boolean habilitadas = body != null ? body.get("notificacionesCorreo") : Boolean.TRUE;
+        return ResponseEntity.ok(usuarioService.actualizarNotificacionesCorreo(id_usuario, habilitadas));
+    }
+
     @DeleteMapping("/{id_usuario}")
     public ResponseEntity<String> eliminarUsuario(@PathVariable Long id_usuario) {
         return ResponseEntity.ok(usuarioService.eliminarusuario(id_usuario));

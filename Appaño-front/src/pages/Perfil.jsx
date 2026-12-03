@@ -76,6 +76,38 @@ export const Perfil = () => {
     }
   };
 
+  // Estados para preferencia de notificaciones por correo
+  const [actualizandoNotificaciones, setActualizandoNotificaciones] = useState(false);
+  const [mensajeNotificaciones, setMensajeNotificaciones] = useState(null);
+
+  const manejarToggleNotificaciones = async () => {
+    if (!usuarioActual) return;
+    const estadoActual = usuarioActual.notificacionesCorreo !== false;
+    const nuevoEstado = !estadoActual;
+
+    setActualizandoNotificaciones(true);
+    setMensajeNotificaciones(null);
+
+    try {
+      const usuarioActualizado = await servicioUsuario.actualizarNotificacionesCorreo(
+        idUsuarioActual,
+        nuevoEstado
+      );
+      actualizarDatosSesion(usuarioActualizado);
+      setUsuarioVisualizado(usuarioActualizado);
+      setMensajeNotificaciones(
+        nuevoEstado
+          ? 'Notificaciones por correo activadas.'
+          : 'Notificaciones por correo desactivadas.'
+      );
+    } catch (errorPeticion) {
+      console.error('Error al actualizar notificaciones:', errorPeticion);
+      setMensajeNotificaciones('No se pudo actualizar la preferencia de correo.');
+    } finally {
+      setActualizandoNotificaciones(false);
+    }
+  };
+
   // Estados para la eliminacion de cuenta (Modal Zona de Peligro)
   const [mostrarModalEliminar, setMostrarModalEliminar] = useState(false);
   const [textoConfirmacionEliminar, setTextoConfirmacionEliminar] = useState('');
@@ -756,10 +788,29 @@ export const Perfil = () => {
 
             <div className="ajuste-card">
               <h4>Notificaciones por Correo</h4>
-              <p>Decide si deseas recibir alertas cuando alguien se inscriba a tus eventos.</p>
-              <button disabled className="btn-filtro" style={{ cursor: 'not-allowed', marginTop: '0.5rem' }}>
-                Próximamente
-              </button>
+              <p>
+                Recibe alertas en <strong>{usuarioActual.correo}</strong> cuando alguien se inscriba a tus eventos
+                y confirmaciones al sumarte a nuevas actividades.
+              </p>
+              <div style={{ marginTop: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={manejarToggleNotificaciones}
+                  disabled={actualizandoNotificaciones}
+                  className={usuarioActual.notificacionesCorreo !== false ? 'btn-primary' : 'btn-filtro'}
+                >
+                  {actualizandoNotificaciones
+                    ? 'Guardando...'
+                    : usuarioActual.notificacionesCorreo !== false
+                    ? 'Activadas (Desactivar)'
+                    : 'Desactivadas (Activar)'}
+                </button>
+              </div>
+              {mensajeNotificaciones && (
+                <p style={{ marginTop: '0.55rem', fontSize: '0.84rem', color: '#00f0ff', fontWeight: 700 }}>
+                  {mensajeNotificaciones}
+                </p>
+              )}
             </div>
 
             <div className="ajuste-card peligro">

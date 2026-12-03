@@ -47,6 +47,9 @@ public class UsuarioService {
     @Autowired
     private JwtService jwtService;
 
+    @Autowired(required = false)
+    private CorreoService correoService;
+
     @Value("${storage.location}")
     private String uploadDir;
 
@@ -106,8 +109,13 @@ public class UsuarioService {
         usuario.setBiografia(nuevoUsuario.getBiografia());
         usuario.setRol(nuevoUsuario.getRol() != null ? nuevoUsuario.getRol() : RolUsuario.USER);
         usuario.setActivo(true);
+        usuario.setNotificacionesCorreo(true);
 
-        return usuarioRepository.save(usuario);
+        Usuario guardado = usuarioRepository.save(usuario);
+        if (correoService != null) {
+            correoService.enviarCorreoBienvenida(guardado.getCorreo(), guardado.getNombre(), guardado.getApodo());
+        }
+        return guardado;
     }
 
     public String eliminarusuario(Long id_usuario) {
@@ -152,6 +160,21 @@ public class UsuarioService {
         usuario.setPassword(passwordEncoder.encode(request.getPasswordNueva()));
         usuarioRepository.save(usuario);
         return "Contraseña actualizada correctamente";
+    }
+
+    public UsuarioRes actualizarNotificacionesCorreo(Long id_usuario, Boolean habilitadas) {
+        verificarPropietarioOAdmin(id_usuario);
+
+        Usuario usuario = usuarioRepository.findById(id_usuario)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado con esa id"));
+
+        if (Boolean.FALSE.equals(usuario.getActivo())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No es posible modificar una cuenta eliminada");
+        }
+
+        usuario.setNotificacionesCorreo(habilitadas != null ? habilitadas : true);
+        Usuario actualizado = usuarioRepository.save(usuario);
+        return UsuarioRes.fromEntity(actualizado);
     }
 
     private void eliminarFotoLocalSiExiste(String urlFoto) {

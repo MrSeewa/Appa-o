@@ -56,6 +56,9 @@ public class Usuario {
     @Column(nullable = false)
     private Boolean activo = true;
 
+    @Column(name = "notificaciones_correo", nullable = false)
+    private Boolean notificacionesCorreo = true;
+
     @Column(name = "fecha_eliminacion")
     private LocalDateTime fechaEliminacion;
 
@@ -64,6 +67,9 @@ public class Usuario {
         this.fechaRegistro = LocalDateTime.now();
         if (this.activo == null) {
             this.activo = true;
+        }
+        if (this.notificacionesCorreo == null) {
+            this.notificacionesCorreo = true;
         }
     }
 }

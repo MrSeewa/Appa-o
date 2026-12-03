@@ -23,6 +23,7 @@ public class UsuarioRes {
     private RolUsuario rol;
     private LocalDateTime fechaRegistro;
     private Boolean activo;
+    private Boolean notificacionesCorreo;
 
     public static UsuarioRes fromEntity(Usuario usuario) {
         if (usuario == null) {
@@ -33,6 +34,7 @@ public class UsuarioRes {
         res.setId(usuario.getId_usuario());
         boolean estaActivo = !Boolean.FALSE.equals(usuario.getActivo());
         res.setActivo(estaActivo);
+        res.setNotificacionesCorreo(estaActivo && !Boolean.FALSE.equals(usuario.getNotificacionesCorreo()));
 
         if (!estaActivo) {
             res.setNombre("Usuario eliminado");

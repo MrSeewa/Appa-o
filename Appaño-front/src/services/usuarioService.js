@@ -46,6 +46,14 @@ export const servicioUsuario = {
     return respuesta.data;
   },
 
+  // Activar o desactivar notificaciones por correo
+  actualizarNotificacionesCorreo: async (id, notificacionesCorreo) => {
+    const respuesta = await apiUsuario.put(`/${id}/notificaciones`, {
+      notificacionesCorreo,
+    });
+    return respuesta.data;
+  },
+
   // Eliminar/desactivar cuenta (Soft Delete + anonimizacion)
   eliminar: async (id) => {
     const respuesta = await apiUsuario.delete(`/${id}`);
