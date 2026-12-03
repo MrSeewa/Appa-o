@@ -19,6 +19,63 @@ export const Perfil = () => {
     navegar('/login', { replace: true });
   };
 
+  // Estados para cambio de contrasena
+  const [formularioPassword, setFormularioPassword] = useState({
+    passwordActual: '',
+    passwordNueva: '',
+    confirmarPasswordNueva: '',
+  });
+  const [cambiandoPassword, setCambiandoPassword] = useState(false);
+  const [exitoPassword, setExitoPassword] = useState(null);
+  const [errorPassword, setErrorPassword] = useState(null);
+
+  const manejarCambioPasswordInput = (evento) => {
+    const { name, value } = evento.target;
+    setFormularioPassword((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const manejarCambiarPassword = async (evento) => {
+    evento.preventDefault();
+    setExitoPassword(null);
+    setErrorPassword(null);
+
+    if (formularioPassword.passwordNueva.length < 6) {
+      setErrorPassword('La nueva contraseña debe tener al menos 6 caracteres.');
+      return;
+    }
+
+    if (formularioPassword.passwordNueva !== formularioPassword.confirmarPasswordNueva) {
+      setErrorPassword('Las contraseñas nuevas no coinciden.');
+      return;
+    }
+
+    setCambiandoPassword(true);
+    try {
+      const respuesta = await servicioUsuario.cambiarPassword(
+        idUsuarioActual,
+        formularioPassword.passwordActual,
+        formularioPassword.passwordNueva
+      );
+      setExitoPassword(respuesta?.mensaje || 'Contraseña actualizada correctamente.');
+      setFormularioPassword({
+        passwordActual: '',
+        passwordNueva: '',
+        confirmarPasswordNueva: '',
+      });
+    } catch (errorPeticion) {
+      const mensaje =
+        errorPeticion.response?.data?.mensaje ||
+        errorPeticion.response?.data?.detalle ||
+        'No se pudo actualizar la contraseña.';
+      setErrorPassword(mensaje);
+    } finally {
+      setCambiandoPassword(false);
+    }
+  };
+
   // Estados para la eliminacion de cuenta (Modal Zona de Peligro)
   const [mostrarModalEliminar, setMostrarModalEliminar] = useState(false);
   const [textoConfirmacionEliminar, setTextoConfirmacionEliminar] = useState('');
@@ -429,30 +486,16 @@ export const Perfil = () => {
               </div>
             </div>
 
-            <div className="form-row">
-              <div className="form-group">
-                <label htmlFor="correo">Correo Electrónico *</label>
-                <input
-                  type="email"
-                  id="correo"
-                  name="correo"
-                  required
-                  value={formulario.correo}
-                  onChange={manejarCambio}
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="fotoPerfil">URL Foto de Perfil</label>
-                <input
-                  type="url"
-                  id="fotoPerfil"
-                  name="fotoPerfil"
-                  placeholder="https://ejemplo.com/mifoto.jpg"
-                  value={formulario.fotoPerfil}
-                  onChange={manejarCambio}
-                />
-              </div>
+            <div className="form-group">
+              <label htmlFor="correo">Correo Electrónico *</label>
+              <input
+                type="email"
+                id="correo"
+                name="correo"
+                required
+                value={formulario.correo}
+                onChange={manejarCambio}
+              />
             </div>
 
             <div className="form-group">
@@ -645,10 +688,70 @@ export const Perfil = () => {
 
             <div className="ajuste-card">
               <h4>Cambio de Contraseña</h4>
-              <p>Configura una nueva contraseña segura para tu cuenta.</p>
-              <button disabled className="btn-filtro" style={{ cursor: 'not-allowed', marginTop: '0.5rem' }}>
-                Próximamente con Spring Security
-              </button>
+              <p>Actualiza tu contraseña de acceso protegida con Spring Security (BCrypt).</p>
+
+              {exitoPassword && (
+                <div className="alert-box success" style={{ marginTop: '0.65rem', marginBottom: '0.65rem' }}>
+                  {exitoPassword}
+                </div>
+              )}
+              {errorPassword && (
+                <div className="alert-box error" style={{ marginTop: '0.65rem', marginBottom: '0.65rem' }}>
+                  {errorPassword}
+                </div>
+              )}
+
+              <form onSubmit={manejarCambiarPassword} className="perfil-form" style={{ marginTop: '0.75rem' }}>
+                <div className="form-group">
+                  <label htmlFor="passwordActual">Contraseña actual *</label>
+                  <input
+                    type="password"
+                    id="passwordActual"
+                    name="passwordActual"
+                    required
+                    value={formularioPassword.passwordActual}
+                    onChange={manejarCambioPasswordInput}
+                    placeholder="Tu contraseña actual"
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="passwordNueva">Nueva contraseña *</label>
+                  <input
+                    type="password"
+                    id="passwordNueva"
+                    name="passwordNueva"
+                    required
+                    minLength={6}
+                    value={formularioPassword.passwordNueva}
+                    onChange={manejarCambioPasswordInput}
+                    placeholder="Mínimo 6 caracteres"
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="confirmarPasswordNueva">Confirmar nueva contraseña *</label>
+                  <input
+                    type="password"
+                    id="confirmarPasswordNueva"
+                    name="confirmarPasswordNueva"
+                    required
+                    minLength={6}
+                    value={formularioPassword.confirmarPasswordNueva}
+                    onChange={manejarCambioPasswordInput}
+                    placeholder="Repite la nueva contraseña"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={cambiandoPassword}
+                  className="btn-primary"
+                  style={{ marginTop: '0.25rem' }}
+                >
+                  {cambiandoPassword ? 'Actualizando...' : 'Actualizar Contraseña'}
+                </button>
+              </form>
             </div>
 
             <div className="ajuste-card">

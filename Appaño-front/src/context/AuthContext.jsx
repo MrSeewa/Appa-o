@@ -8,91 +8,80 @@ export const ProveedorAutenticacion = ({ children }) => {
   const [usuarioActual, setUsuarioActual] = useState(null);
   const [cargando, setCargando] = useState(true);
 
-  // Cargar usuarios desde el microservicio al iniciar
-  const refrescarUsuarios = async () => {
+  // Verificar sesion activa con el token JWT almacenado
+  const verificarSesionActiva = async () => {
+    setCargando(true);
     try {
-      const datos = await servicioUsuario.obtenerTodos();
-      setUsuariosDisponibles(datos);
-
       const token = localStorage.getItem('token');
       const idGuardado = localStorage.getItem('usuarioActualId');
 
-      if (token && idGuardado) {
-        const usuarioEncontrado = datos.find(
-          (u) => u.id === Number(idGuardado) || u.id_usuario === Number(idGuardado)
-        );
-        if (usuarioEncontrado) {
-          setUsuarioActual(usuarioEncontrado);
-          return;
-        }
+      if (!token || !idGuardado) {
+        setUsuarioActual(null);
+        return;
       }
 
-      // Si no hay token guardado, el estado permanece sin sesión
-      setUsuarioActual(null);
+      const usuario = await servicioUsuario.obtenerPorId(idGuardado);
+      if (usuario && usuario.activo !== false) {
+        setUsuarioActual(usuario);
+      } else {
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuarioActualId');
+        setUsuarioActual(null);
+      }
     } catch (error) {
-      console.error('Error al cargar usuarios para la sesión:', error);
+      console.error('Sesión inválida o expirada:', error);
+      localStorage.removeItem('token');
+      localStorage.removeItem('usuarioActualId');
+      setUsuarioActual(null);
     } finally {
       setCargando(false);
     }
   };
 
   useEffect(() => {
-    refrescarUsuarios();
+    verificarSesionActiva();
+
+    const manejarSesionExpirada = () => {
+      setUsuarioActual(null);
+    };
+
+    window.addEventListener('sesion-expirada', manejarSesionExpirada);
+    return () => {
+      window.removeEventListener('sesion-expirada', manejarSesionExpirada);
+    };
   }, []);
 
-  const cambiarUsuario = (id) => {
-    const usuarioSeleccionado = usuariosDisponibles.find(
-      (u) => u.id === Number(id) || u.id_usuario === Number(id)
-    );
-    if (usuarioSeleccionado) {
-      setUsuarioActual(usuarioSeleccionado);
-      localStorage.setItem('usuarioActualId', usuarioSeleccionado.id || usuarioSeleccionado.id_usuario);
-    }
-  };
-
   const iniciarSesion = async (correo, contrasena) => {
-    // Cuando el backend tenga Spring Security / JWT:
-    // const res = await axios.post('http://localhost:8080/api/auth/login', { correo, contrasena });
+    const respuestaAuth = await servicioUsuario.iniciarSesion(correo.trim(), contrasena);
+    const { token, usuario } = respuestaAuth;
 
-    // Validación temporal con los usuarios reales del microservicio:
-    const usuarioEncontrado = usuariosDisponibles.find(
-      (u) => u.correo?.toLowerCase() === correo?.trim().toLowerCase()
-    );
-
-    if (!usuarioEncontrado) {
-      throw new Error('Usuario no encontrado con ese correo electrónico.');
-    }
-
-    setUsuarioActual(usuarioEncontrado);
-    localStorage.setItem('usuarioActualId', usuarioEncontrado.id || usuarioEncontrado.id_usuario);
-    localStorage.setItem('token', 'simulated-jwt-token-dev');
-    return usuarioEncontrado;
+    const idUsuario = usuario.id || usuario.id_usuario;
+    localStorage.setItem('token', token);
+    localStorage.setItem('usuarioActualId', idUsuario);
+    setUsuarioActual(usuario);
+    return usuario;
   };
 
   const cerrarSesion = () => {
     setUsuarioActual(null);
+    setUsuariosDisponibles([]);
     localStorage.removeItem('usuarioActualId');
     localStorage.removeItem('token');
   };
 
   const actualizarDatosSesion = (usuarioActualizado) => {
     setUsuarioActual(usuarioActualizado);
-    setUsuariosDisponibles((usuariosPrevios) =>
-      usuariosPrevios.map((u) =>
-        (u.id === usuarioActualizado.id || u.id_usuario === usuarioActualizado.id_usuario)
-          ? usuarioActualizado
-          : u
-      )
-    );
   };
 
   const registrarUsuario = async (datosNuevoUsuario) => {
-    const nuevoUsuario = await servicioUsuario.crear(datosNuevoUsuario);
-    setUsuariosDisponibles((previos) => [...previos, nuevoUsuario]);
-    setUsuarioActual(nuevoUsuario);
-    localStorage.setItem('usuarioActualId', nuevoUsuario.id || nuevoUsuario.id_usuario);
-    localStorage.setItem('token', 'simulated-jwt-token-dev');
-    return nuevoUsuario;
+    const respuestaAuth = await servicioUsuario.registrar(datosNuevoUsuario);
+    const { token, usuario } = respuestaAuth;
+
+    const idUsuario = usuario.id || usuario.id_usuario;
+    localStorage.setItem('token', token);
+    localStorage.setItem('usuarioActualId', idUsuario);
+    setUsuarioActual(usuario);
+    return usuario;
   };
 
   const eliminarCuenta = async (idUsuario) => {
@@ -102,13 +91,6 @@ export const ProveedorAutenticacion = ({ children }) => {
     }
 
     await servicioUsuario.eliminar(idObjetivo);
-
-    // Retirar de la lista local de usuarios activos y cerrar sesión
-    setUsuariosDisponibles((previos) =>
-      previos.filter(
-        (u) => Number(u.id || u.id_usuario) !== Number(idObjetivo)
-      )
-    );
     cerrarSesion();
   };
 
@@ -117,8 +99,7 @@ export const ProveedorAutenticacion = ({ children }) => {
       value={{
         usuarioActual,
         usuariosDisponibles,
-        cambiarUsuario,
-        refrescarUsuarios,
+        refrescarUsuarios: verificarSesionActiva,
         actualizarDatosSesion,
         registrarUsuario,
         eliminarCuenta,

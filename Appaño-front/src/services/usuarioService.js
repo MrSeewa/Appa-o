@@ -1,7 +1,19 @@
-import { apiUsuario } from './api';
+import { apiAuth, apiUsuario } from './api';
 
 export const servicioUsuario = {
-  // Obtener todos los usuarios
+  // Iniciar sesion con correo y contrasena (devuelve { token, usuario })
+  iniciarSesion: async (correo, password) => {
+    const respuesta = await apiAuth.post('/login', { correo, password });
+    return respuesta.data;
+  },
+
+  // Registrar un nuevo usuario y obtener JWT inmediato (devuelve { token, usuario })
+  registrar: async (datosUsuario) => {
+    const respuesta = await apiAuth.post('/registro', datosUsuario);
+    return respuesta.data;
+  },
+
+  // Obtener todos los usuarios activos
   obtenerTodos: async () => {
     const respuesta = await apiUsuario.get('');
     return respuesta.data;
@@ -13,7 +25,7 @@ export const servicioUsuario = {
     return respuesta.data;
   },
 
-  // Registrar un nuevo usuario
+  // Registrar un nuevo usuario (endpoint directo)
   crear: async (datosUsuario) => {
     const respuesta = await apiUsuario.post('', datosUsuario);
     return respuesta.data;
@@ -25,13 +37,22 @@ export const servicioUsuario = {
     return respuesta.data;
   },
 
-  // Eliminar un usuario
+  // Cambiar contrasena validando la contrasena actual
+  cambiarPassword: async (id, passwordActual, passwordNueva) => {
+    const respuesta = await apiUsuario.put(`/${id}/password`, {
+      passwordActual,
+      passwordNueva,
+    });
+    return respuesta.data;
+  },
+
+  // Eliminar/desactivar cuenta (Soft Delete + anonimizacion)
   eliminar: async (id) => {
     const respuesta = await apiUsuario.delete(`/${id}`);
     return respuesta.data;
   },
 
-  // Subir foto de perfil como archivo físico (Multipart FormData)
+  // Subir foto de perfil como archivo fisico (Multipart FormData)
   subirFotoPerfil: async (id, archivo) => {
     const formularioDatos = new FormData();
     formularioDatos.append('file', archivo);

@@ -27,7 +27,7 @@ export default function Login() {
   const [cargando, setCargando] = useState(false);
 
   const navegar = useNavigate();
-  const { iniciarSesion, registrarUsuario, usuariosDisponibles } = useAutenticacion();
+  const { iniciarSesion, registrarUsuario } = useAutenticacion();
 
   // Cambiar entre pestañas de inicio de sesión y registro
   const cambiarModo = (nuevoModo) => {
@@ -62,7 +62,12 @@ export default function Login() {
       await iniciarSesion(credenciales.email, credenciales.password);
       navegar('/eventos');
     } catch (errorPeticion) {
-      setMensajeError(errorPeticion.message || 'Credenciales incorrectas. Intenta nuevamente.');
+      const mensajeBackend =
+        errorPeticion.response?.data?.mensaje ||
+        errorPeticion.response?.data?.detalle ||
+        errorPeticion.message ||
+        'Credenciales incorrectas. Intenta nuevamente.';
+      setMensajeError(mensajeBackend);
       console.error(errorPeticion);
     } finally {
       setCargando(false);
@@ -124,14 +129,6 @@ export default function Login() {
     } finally {
       setCargando(false);
     }
-  };
-
-  // Autocompletar con cuenta existente para pruebas rápidas
-  const seleccionarCuentaPrueba = (correo) => {
-    setCredenciales({
-      email: correo,
-      password: 'password123',
-    });
   };
 
   return (
@@ -317,28 +314,6 @@ export default function Login() {
             </p>
           )}
         </div>
-
-        {/* Cuentas de prueba existentes (solo en modo ingreso) */}
-        {modo === 'ingreso' && usuariosDisponibles.length > 0 && (
-          <div className="demo-accounts-box">
-            <span className="demo-title">Cuentas disponibles en tu base de datos:</span>
-            <div className="demo-chips">
-              {usuariosDisponibles.map((usuario) => {
-                const idUsuario = usuario.id || usuario.id_usuario;
-                return (
-                  <button
-                    key={idUsuario}
-                    type="button"
-                    className="demo-chip"
-                    onClick={() => seleccionarCuentaPrueba(usuario.correo)}
-                  >
-                    @{usuario.apodo} ({usuario.correo})
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

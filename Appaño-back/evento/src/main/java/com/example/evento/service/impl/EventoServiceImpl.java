@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Objects;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -16,6 +18,7 @@ import com.example.evento.model.response.EventoDetalleRes;
 import com.example.evento.model.response.UsuarioPublicoDTO;
 import com.example.evento.repository.EventoRepository;
 import com.example.evento.repository.InscripcionRepository;
+import com.example.evento.security.UsuarioAutenticado;
 import com.example.evento.service.EventoService;
 
 @Service
@@ -35,16 +38,19 @@ public class EventoServiceImpl implements EventoService {
 
     @Override
     public void inscribirUsuario(Long eventoId, Long usuarioId) {
+        UsuarioAutenticado auth = obtenerUsuarioAutenticado();
+        Long idRealUsuario = auth != null ? auth.idUsuario() : usuarioId;
+
         Evento evento = eventoRepository.findById(eventoId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evento no encontrado"));
 
-        if (inscripcionRepository.existsByEventoAndUsuarioId(evento, usuarioId)) {
+        if (inscripcionRepository.existsByEventoAndUsuarioId(evento, idRealUsuario)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El usuario ya está inscrito en este evento");
         }
 
         Inscripcion nuevaInscripcion = Inscripcion.builder()
                 .evento(evento)
-                .usuarioId(usuarioId)
+                .usuarioId(idRealUsuario)
                 .build();
 
         inscripcionRepository.save(nuevaInscripcion);
@@ -60,9 +66,12 @@ public class EventoServiceImpl implements EventoService {
 
     @Override
     public EventoDetalleRes crearEvento(EventoRegistroReq request) {
+        UsuarioAutenticado auth = obtenerUsuarioAutenticado();
+        Long idCreadorReal = auth != null ? auth.idUsuario() : request.getCreadorId();
+
         UsuarioPublicoDTO creador;
         try {
-            creador = usuarioClient.obtenerPerfilCreador(request.getCreadorId());
+            creador = usuarioClient.obtenerPerfilCreador(idCreadorReal);
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No se pudo verificar el creador: usuario no encontrado en el microservicio de usuarios");
         }
@@ -76,7 +85,7 @@ public class EventoServiceImpl implements EventoService {
         evento.setDescripcion(request.getDescripcion());
         evento.setCategoria(request.getCategoria());
         evento.setFechaEvento(request.getFechaEvento());
-        evento.setCreadorId(request.getCreadorId());
+        evento.setCreadorId(idCreadorReal);
 
         Evento guardado = eventoRepository.save(evento);
 
@@ -96,8 +105,12 @@ public class EventoServiceImpl implements EventoService {
         Evento evento = eventoRepository.findById(eventoId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evento no encontrado"));
 
-        // Validar que únicamente el creador del evento pueda modificarlo
-        if (!Objects.equals(evento.getCreadorId(), request.getUsuarioId())) {
+        UsuarioAutenticado auth = obtenerUsuarioAutenticado();
+        Long idSolicitante = auth != null ? auth.idUsuario() : request.getUsuarioId();
+        boolean esAdmin = auth != null && "ADMIN".equalsIgnoreCase(auth.rol());
+
+        // Validar que únicamente el creador del evento (o un ADMIN) pueda modificarlo
+        if (!esAdmin && !Objects.equals(evento.getCreadorId(), idSolicitante)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo el creador del evento puede modificarlo");
         }
 
@@ -108,6 +121,14 @@ public class EventoServiceImpl implements EventoService {
 
         Evento actualizado = eventoRepository.save(evento);
         return construirDetalleEvento(actualizado);
+    }
+
+    private UsuarioAutenticado obtenerUsuarioAutenticado() {
+        Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
+        if (autenticacion != null && autenticacion.getPrincipal() instanceof UsuarioAutenticado usuarioAuth) {
+            return usuarioAuth;
+        }
+        return null;
     }
 
     @Override

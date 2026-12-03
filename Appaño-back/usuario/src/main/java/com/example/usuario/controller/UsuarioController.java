@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.example.usuario.dto.request.CambioPasswordReq;
 import com.example.usuario.dto.request.UsuarioActualizarReq;
 import com.example.usuario.dto.request.UsuarioRegistroReq;
 import com.example.usuario.dto.response.UsuarioRes;
@@ -59,6 +60,14 @@ public class UsuarioController {
             @PathVariable Long id_usuario,
             @Valid @RequestBody UsuarioActualizarReq usuarioActualizar) {
         return ResponseEntity.ok(usuarioService.actualizarUsuario(id_usuario, usuarioActualizar));
+    }
+
+    @PutMapping("/{id_usuario}/password")
+    public ResponseEntity<Map<String, String>> cambiarPassword(
+            @PathVariable Long id_usuario,
+            @Valid @RequestBody CambioPasswordReq cambioPasswordReq) {
+        String mensaje = usuarioService.cambiarPassword(id_usuario, cambioPasswordReq);
+        return ResponseEntity.ok(Map.of("mensaje", mensaje));
     }
 
     @DeleteMapping("/{id_usuario}")
