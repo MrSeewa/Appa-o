@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { servicioEvento } from '../services/eventoService';
 import { useAutenticacion } from '../context/AuthContext';
+import { MapaUbicacion } from '../components/MapaUbicacion';
 
 export const CrearEvento = () => {
   const { usuarioActual } = useAutenticacion();
@@ -12,6 +13,9 @@ export const CrearEvento = () => {
     descripcion: '',
     categoria: 'Deportes',
     fechaEvento: '',
+    direccion: '',
+    latitud: null,
+    longitud: null,
   });
 
   const [guardando, setGuardando] = useState(false);
@@ -32,6 +36,15 @@ export const CrearEvento = () => {
     setFormulario((estadoPrevio) => ({
       ...estadoPrevio,
       [name]: value,
+    }));
+  };
+
+  const manejarCambioUbicacion = ({ direccion, latitud, longitud }) => {
+    setFormulario((estadoPrevio) => ({
+      ...estadoPrevio,
+      direccion: direccion || estadoPrevio.direccion,
+      latitud,
+      longitud,
     }));
   };
 
@@ -123,6 +136,30 @@ export const CrearEvento = () => {
                 onChange={manejarCambio}
               />
             </div>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="direccion">Dirección / Punto de Encuentro</label>
+            <input
+              type="text"
+              id="direccion"
+              name="direccion"
+              maxLength={255}
+              placeholder="Ej: Canchas San Joaquín, Av. Vicuña Mackenna 4860, Macul"
+              value={formulario.direccion}
+              onChange={manejarCambio}
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Ubicación en el Mapa</label>
+            <MapaUbicacion
+              direccion={formulario.direccion}
+              latitud={formulario.latitud}
+              longitud={formulario.longitud}
+              editable={true}
+              alCambiarUbicacion={manejarCambioUbicacion}
+            />
           </div>
 
           <div className="form-group">

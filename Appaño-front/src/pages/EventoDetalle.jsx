@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { servicioEvento } from '../services/eventoService';
 import { useAutenticacion } from '../context/AuthContext';
+import { MapaUbicacion } from '../components/MapaUbicacion';
 
 export const DetalleEvento = () => {
   const { id } = useParams();
@@ -153,6 +154,33 @@ export const DetalleEvento = () => {
           <h3>Descripción del Evento</h3>
           <p className="detalle-descripcion">{evento.descripcion}</p>
         </div>
+
+        {/* Sección de Dirección y Mapa */}
+        {(evento.direccion || (evento.latitud != null && evento.longitud != null)) && (
+          <div className="detalle-ubicacion-panel">
+            <h3>Ubicación y Dirección</h3>
+            {evento.direccion && (
+              <p className="detalle-direccion-texto">{evento.direccion}</p>
+            )}
+            {evento.latitud != null && evento.longitud != null ? (
+              <MapaUbicacion
+                direccion={evento.direccion || evento.titulo}
+                latitud={evento.latitud}
+                longitud={evento.longitud}
+                editable={false}
+              />
+            ) : (
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(evento.direccion)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-abrir-google-maps"
+              >
+                Ver dirección en Google Maps →
+              </a>
+            )}
+          </div>
+        )}
 
         {/* Sección del Creador (viene de Feign) */}
         <div className="creador-panel">

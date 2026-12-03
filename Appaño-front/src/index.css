@@ -2099,6 +2099,235 @@ body {
 }
 
 /* =========================================================
+   MAPA INTERACTIVO LEAFLET (ESTILO FRUTIGER METRO)
+   ========================================================= */
+.direccion-box-card {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.detalle-ubicacion-panel {
+  margin-top: 1.75rem;
+  margin-bottom: 1.75rem;
+  padding: 1.35rem;
+  background: var(--bg-card-alt);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.detalle-ubicacion-panel h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 0.5rem;
+  border-left: 3.5px solid var(--fm-cyan);
+  padding-left: 0.65rem;
+}
+
+.detalle-direccion-texto {
+  color: var(--fm-cyan);
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.mapa-ubicacion-modulo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mapa-controles-busqueda {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.mapa-buscador-fila {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.mapa-buscador-input {
+  flex: 1;
+  min-width: 200px;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.9rem;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.mapa-buscador-input:focus {
+  border-color: var(--fm-cyan);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+}
+
+.btn-mapa-accion {
+  background: var(--gradient-primary);
+  color: #040813;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 1.05rem;
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-mapa-accion:hover:not(:disabled) {
+  filter: brightness(1.1);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+}
+
+.btn-mapa-secundario {
+  background: rgba(0, 240, 255, 0.12);
+  color: var(--fm-cyan);
+  border: 1.5px solid rgba(0, 240, 255, 0.4);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.95rem;
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-mapa-secundario:hover {
+  background: rgba(0, 240, 255, 0.22);
+  color: #ffffff;
+}
+
+.mapa-ayuda-texto {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.mapa-aviso {
+  font-size: 0.83rem;
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.75rem;
+}
+
+.mapa-sugerencias-lista {
+  list-style: none;
+  background: rgba(6, 12, 26, 0.96);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.mapa-sugerencia-btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  color: #e2e8f0;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  font-family: inherit;
+}
+
+.mapa-sugerencia-btn:hover {
+  background: rgba(0, 240, 255, 0.16);
+  color: #ffffff;
+}
+
+.mapa-leaflet-contenedor {
+  width: 100%;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), 0 0 14px rgba(0, 210, 255, 0.2);
+  overflow: hidden;
+  z-index: 1;
+}
+
+.mapa-leaflet-contenedor.editable {
+  height: 310px;
+}
+
+.mapa-leaflet-contenedor.lectura {
+  height: 340px;
+}
+
+/* Marcador personalizado estilo Frutiger Metro */
+.mapa-pin-metro-wrapper {
+  background: transparent;
+  border: none;
+}
+
+.mapa-pin-metro {
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 50% 50% 0;
+  background: linear-gradient(135deg, #00f0ff 0%, #0066ff 100%);
+  transform: rotate(-45deg);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.85), 0 4px 10px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mapa-pin-nucleo {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #040813;
+  transform: rotate(45deg);
+}
+
+.mapa-pie-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.mapa-coords-texto {
+  font-size: 0.78rem;
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+.btn-abrir-google-maps {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(0, 240, 255, 0.14);
+  border: 1.5px solid var(--fm-cyan);
+  color: var(--fm-cyan);
+  font-size: 0.84rem;
+  font-weight: 800;
+  padding: 0.42rem 1rem;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.btn-abrir-google-maps:hover {
+  background: var(--gradient-primary);
+  color: #040813;
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.55);
+}
+
+/* =========================================================
    DISEÑO RESPONSIVO METRO
    ========================================================= */
 @media (max-width: 640px) {

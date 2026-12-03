@@ -30,6 +30,13 @@ public class EventoRegistroReq {
     @Future(message = "La fecha del evento debe ser una fecha futura")
     private LocalDateTime fechaEvento;
 
+    @Size(max = 255, message = "La dirección no puede superar los 255 caracteres")
+    private String direccion;
+
+    private Double latitud;
+
+    private Double longitud;
+
     @NotNull(message = "El ID del creador es obligatorio")
     private Long creadorId;
 }

@@ -15,6 +15,9 @@ public class EventoDetalleRes {
     private String descripcion;
     private String categoria;
     private LocalDateTime fechaEvento;
+    private String direccion;
+    private Double latitud;
+    private Double longitud;
     private UsuarioPublicoDTO creador;
     private Long cantidadInscritos;
 
@@ -24,6 +27,9 @@ public class EventoDetalleRes {
         private String descripcion;
         private String categoria;
         private LocalDateTime fechaEvento;
+        private String direccion;
+        private Double latitud;
+        private Double longitud;
         private UsuarioPublicoDTO creador;
         private Long cantidadInscritos;
 
@@ -52,6 +58,21 @@ public class EventoDetalleRes {
             return this;
         }
 
+        public EventoDetalleResBuilder direccion(String direccion) {
+            this.direccion = direccion;
+            return this;
+        }
+
+        public EventoDetalleResBuilder latitud(Double latitud) {
+            this.latitud = latitud;
+            return this;
+        }
+
+        public EventoDetalleResBuilder longitud(Double longitud) {
+            this.longitud = longitud;
+            return this;
+        }
+
         public EventoDetalleResBuilder creador(UsuarioPublicoDTO creador) {
             this.creador = creador;
             return this;
@@ -69,6 +90,9 @@ public class EventoDetalleRes {
             res.setDescripcion(this.descripcion);
             res.setCategoria(this.categoria);
             res.setFechaEvento(this.fechaEvento);
+            res.setDireccion(this.direccion);
+            res.setLatitud(this.latitud);
+            res.setLongitud(this.longitud);
             res.setCreador(this.creador);
             res.setCantidadInscritos(this.cantidadInscritos);
             return res;

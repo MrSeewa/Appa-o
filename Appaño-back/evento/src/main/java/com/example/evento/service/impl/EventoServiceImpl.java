@@ -85,6 +85,9 @@ public class EventoServiceImpl implements EventoService {
         evento.setDescripcion(request.getDescripcion());
         evento.setCategoria(request.getCategoria());
         evento.setFechaEvento(request.getFechaEvento());
+        evento.setDireccion(request.getDireccion());
+        evento.setLatitud(request.getLatitud());
+        evento.setLongitud(request.getLongitud());
         evento.setCreadorId(idCreadorReal);
 
         Evento guardado = eventoRepository.save(evento);
@@ -95,6 +98,9 @@ public class EventoServiceImpl implements EventoService {
                 .descripcion(guardado.getDescripcion())
                 .categoria(guardado.getCategoria())
                 .fechaEvento(guardado.getFechaEvento())
+                .direccion(guardado.getDireccion())
+                .latitud(guardado.getLatitud())
+                .longitud(guardado.getLongitud())
                 .creador(creador)
                 .cantidadInscritos(0L)
                 .build();
@@ -118,6 +124,9 @@ public class EventoServiceImpl implements EventoService {
         evento.setDescripcion(request.getDescripcion());
         evento.setCategoria(request.getCategoria());
         evento.setFechaEvento(request.getFechaEvento());
+        evento.setDireccion(request.getDireccion());
+        evento.setLatitud(request.getLatitud());
+        evento.setLongitud(request.getLongitud());
 
         Evento actualizado = eventoRepository.save(evento);
         return construirDetalleEvento(actualizado);
@@ -166,6 +175,9 @@ public class EventoServiceImpl implements EventoService {
                 .descripcion(evento.getDescripcion())
                 .categoria(evento.getCategoria())
                 .fechaEvento(evento.getFechaEvento())
+                .direccion(evento.getDireccion())
+                .latitud(evento.getLatitud())
+                .longitud(evento.getLongitud())
                 .creador(creador)
                 .cantidadInscritos(cantidadInscritos)
                 .build();

@@ -28,6 +28,13 @@ public class EventoActualizarReq {
     @NotNull(message = "La fecha del evento es obligatoria")
     private LocalDateTime fechaEvento;
 
+    @Size(max = 255, message = "La dirección no puede superar los 255 caracteres")
+    private String direccion;
+
+    private Double latitud;
+
+    private Double longitud;
+
     @NotNull(message = "El ID del usuario solicitante es obligatorio")
     private Long usuarioId;
 }

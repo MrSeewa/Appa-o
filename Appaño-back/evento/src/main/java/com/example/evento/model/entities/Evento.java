@@ -39,6 +39,15 @@ public class Evento {
     @Column(name = "fecha_evento", nullable = false)
     private LocalDateTime fechaEvento;
 
+    @Column(length = 255)
+    private String direccion;
+
+    @Column
+    private Double latitud;
+
+    @Column
+    private Double longitud;
+
     // EL ENLACE ENTRE MICROSERVICIOS:
     // Se me le guarda estrictamente el número de ID, sin relaciones ManyToOne
     @Column(name = "creador_id", nullable = false)

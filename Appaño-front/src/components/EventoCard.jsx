@@ -55,6 +55,11 @@ export const TarjetaEvento = ({ evento, puedeEditar }) => {
         <div className="fecha-box">
           <span>{fechaFormateada}</span>
         </div>
+        {evento.direccion && (
+          <div className="direccion-box-card" title={evento.direccion}>
+            <span>Lugar: {evento.direccion.length > 52 ? `${evento.direccion.substring(0, 52)}...` : evento.direccion}</span>
+          </div>
+        )}
       </div>
 
       <div className="card-footer">
